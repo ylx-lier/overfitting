@@ -1,0 +1,46 @@
+import os
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from src.data.data_loader import load_data_from_multiple_folders
+from src.models.classifier import Classifier
+from src.training.trainer import Trainer
+from src.utils.metrics import calculate_metrics
+
+def main():
+    # Load data from multiple folders
+    data_folder = 'data/raw'
+    data = load_data_from_multiple_folders(data_folder)
+
+    # Preprocess data
+    X = data.drop('target', axis=1)  # Assuming 'target' is the label column
+    y = data['target']
+    
+    # Split the data into training and testing sets
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    # Standardize the features
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_train)
+    X_test = scaler.transform(X_test)
+
+    # Initialize the classifier
+    classifier = Classifier(input_dim=X_train.shape[1])
+
+    # Train the model
+    trainer = Trainer(model=classifier)
+    trainer.train(X_train, y_train)
+
+    # Evaluate the model
+    y_pred = trainer.evaluate(X_test)
+    metrics = calculate_metrics(y_test, y_pred)
+
+    # Save results to CSV
+    results_path = 'outputs/results/classification_results.csv'
+    results_df = pd.DataFrame(metrics, index=[0])
+    results_df.to_csv(results_path, index=False)
+    print(f"Results saved to: {results_path}")
+
+if __name__ == "__main__":
+    main()

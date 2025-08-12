@@ -1,0 +1,8 @@
+torch
+torch-geometric
+matplotlib
+numpy
+pandas
+scikit-learn
+pyyaml
+```

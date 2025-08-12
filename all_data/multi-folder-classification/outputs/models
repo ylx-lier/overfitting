@@ -1,0 +1,38 @@
+import os
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from src.data.data_loader import load_data
+from src.data.preprocessor import preprocess_data
+from src.models.classifier import Classifier
+from src.training.trainer import Trainer
+from src.utils.visualization import plot_training_metrics
+from src.config.config import Config
+
+def main():
+    # Load data from multiple folders
+    data = load_data(Config.DATA_FOLDER)
+    
+    # Preprocess the data
+    processed_data, labels = preprocess_data(data)
+    
+    # Create a classifier model
+    input_dim = processed_data.shape[1]
+    model = Classifier(input_dim=input_dim, hidden_dim=128, output_dim=len(set(labels)))
+    
+    # Set up the training process
+    trainer = Trainer(model=model, data=processed_data, labels=labels, 
+                      learning_rate=Config.LEARNING_RATE, num_epochs=Config.NUM_EPOCHS)
+    
+    # Train the model
+    training_metrics = trainer.train()
+    
+    # Save the trained model
+    model_save_path = os.path.join(Config.MODEL_OUTPUT_FOLDER, 'classifier_model.pth')
+    torch.save(model.state_dict(), model_save_path)
+    
+    # Plot training metrics
+    plot_training_metrics(training_metrics)
+
+if __name__ == "__main__":
+    main()
